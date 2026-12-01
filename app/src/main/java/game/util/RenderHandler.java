@@ -1,6 +1,7 @@
 package game.util;
 
-import game.interfaces.*;
+import game.interfaces.GameObject;
+import game.element.DisplayBox;
 import game.element.MenuBox;
 
 import java.util.List;
@@ -12,7 +13,7 @@ public class RenderHandler {
 
     private ShaderProgram program;
     private Uniforms uniforms;
-
+    
     public RenderHandler() {
         GL.createCapabilities();
         String vertexShader = "spriteVertex.vert";
@@ -41,37 +42,41 @@ public class RenderHandler {
     } // render
 
     private void renderScene(Scene scene, GameHandler game) {
+        GL46.glEnable(GL46.GL_BLEND);
+        GL46.glBlendFunc(GL46.GL_SRC_ALPHA, GL46.GL_ONE_MINUS_SRC_ALPHA);
         program.bind();
         // draws each sprite, taking their texture and binding it to the mesh for the sprite
         renderSprite(scene.getSprites().get("background"));
         for (GameObject o : scene.getObjects()) {
             renderSprite(o.getSprite());
         }
-        for (Enemy e : scene.getEnemies()) {
-            renderSprite(e.getSprite());
-        }
         if (scene.isLevel()) {
             renderSprite(scene.getSprites().get("player"));
-
         }
+        for (DisplayBox db : scene.getDisplayBoxes()) {
+            renderSprite(db.getSprite());
+            for (Sprite s : db.getText()) {
+                renderSprite(s);
+            }
+        } 
         if (game.getState().equals(GameHandler.GameState.MENU)) {
             for (List<MenuBox> lmb : scene.getMenuBoxes()) {
                 for (MenuBox mb : lmb) {
                     renderSprite(mb.getSprite());
+                    for (Sprite s : mb.getText()) {
+                        renderSprite(s);
+                    }
                 }
             }
             renderSprite(scene.getSprites().get("cursor"));
-
         }
     } // renderScene
 
     private void renderSprite(Sprite sprite) {
         GL46.glActiveTexture(GL46.GL_TEXTURE0);
         sprite.getTexture().bind();
-        sprite.getMeshes().values().forEach(mesh -> {
-            GL46.glBindVertexArray(mesh.getVao());
-            GL46.glDrawElements(GL46.GL_TRIANGLES, mesh.getNumVertices(), GL46.GL_UNSIGNED_INT, 0);
-        });
-    } // renderSprites
+        GL46.glBindVertexArray(sprite.getMesh().getVao());
+        GL46.glDrawElements(GL46.GL_TRIANGLES, sprite.getMesh().getNumVertices(), GL46.GL_UNSIGNED_INT, 0);
+    } // renderSprite
 
 } // RenderHandler                                                          

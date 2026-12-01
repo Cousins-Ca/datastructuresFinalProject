@@ -44,7 +44,7 @@ public class Player {
     private Flow flowState;
     private int invCounter;
 
-    public Player(float x, float y) {
+    public Player(float x, float y, boolean godmode) {
         health = 4;
         this.x = x;
         this.y = y;
@@ -54,7 +54,7 @@ public class Player {
         vSpd = 0;
         lastGroundedX = x;
         lastGroundedY = y;
-        godmode = false;
+        this.godmode = godmode;
         antigravAvailable = true;
         doubleJump = true;
         midAirJump = false;
@@ -83,8 +83,8 @@ public class Player {
     
     public float getSizeY() {
         return sizeY;
-    }
-    
+    } // getSizeY
+   
     public float getLastGroundedX() {
         return lastGroundedX;
     } // getLastGroundedX
@@ -92,11 +92,7 @@ public class Player {
     public float getLastGroundedY() {
         return lastGroundedY;
     } // getLastGroundedY
-
-    public boolean getGodmode() {
-        return godmode;
-    } // getGodmode
-
+    
     public Flow getFlow() {
         return flowState;
     } // getFlow
@@ -113,7 +109,7 @@ public class Player {
     public void setFlow(boolean b) {
         flowMove = b;
     } // setFlow
-    
+
     public void activateMidAirJump() {
         midAirJump = true;
     } // activateMidAirJumo
@@ -141,10 +137,6 @@ public class Player {
             flowState = Flow.BYTE;
         }
     } // updateFlow
-    
-    public void printFlow() {
-        System.out.println(flowState);
-    }
     
     public float intendedXPos(boolean moving, boolean right, float force) {
         updateHSpd(moving, right, force);
@@ -203,6 +195,9 @@ public class Player {
                 antigravAvailable = true;
             }   
         }
+        if (godmode) {
+            doubleJump = true;
+        }
         state = State.AIRBORNE;
         updateVSpd(totalForce);
         float intendedY = y + vSpd;
@@ -220,7 +215,13 @@ public class Player {
     } // isInvincible
     
     public void hit() {
-        health--;
+        hit(1);
+    }
+    
+    public void hit(int hp) {
+        if (!godmode) {
+            health -= hp;
+        }
         invCounter = 90;
     } // getHit
     
@@ -276,16 +277,6 @@ public class Player {
         o1.getX() - o1.getSizeX() < newX + getSizeX()) collidingX = true;
         if (o1.getY() + o1.getSizeY() > newY &&
         o1.getY() - o1.getSizeY() < newY + getSizeY()) collidingY = true;
-        return collidingX && collidingY;
-    } // checkCollision
-    
-    public boolean checkCollision(Enemy e1, float newX, float newY) {
-        boolean collidingX = false;
-        boolean collidingY = false;
-        if (e1.getX() + e1.getSizeX() > newX - getSizeX() &&
-        e1.getX() - e1.getSizeX() < newX + getSizeX()) collidingX = true;
-        if (e1.getY() + e1.getSizeY() > newY &&
-        e1.getY() - e1.getSizeY() < newY + getSizeY()) collidingY = true;
         return collidingX && collidingY;
     } // checkCollision
     

@@ -2,6 +2,11 @@ package game.element;
 
 import game.util.Sprite;
 import game.util.Mesh;
+import game.util.TextHandler;
+import game.util.Texture;
+
+import java.util.List;
+import java.util.Map;
 
 public class MenuBox {
     
@@ -10,7 +15,8 @@ public class MenuBox {
         POP,
         LOAD,
         UPDATE,
-        CLOSE;
+        CLOSE,
+        NONE;
     }
     
     private float x;
@@ -19,18 +25,24 @@ public class MenuBox {
     private float sizeY;
     private Sprite sprite;
     private Behavior behavior;
-    private String string;
+    private String point;
+    private String sequence;
+    private List<Sprite> text;
+    private float textSize;
     
-    public MenuBox(float x, float y, float sizeX, float sizeY, Behavior behavior, String string) {
+    public MenuBox(float x, float y, float sizeX, float sizeY, Behavior behavior, 
+            Map<String, Texture> textures,String pointTo, String sequence, float textSize) {
         this.x = x;
         this.y = y;
         this.sizeX = sizeX;
         this.sizeY = sizeY;
         this.behavior = behavior;
-        this.string = string;
-        sprite = new Sprite("MenuBox-PLACEHOLDER.png");
-        createSpriteMesh();
-    } // Box
+        this.point = pointTo;
+        this.sequence = sequence;
+        sprite = new Sprite(textures.get("menuBox"), createSpriteMesh());
+        this.textSize = textSize;
+        text = TextHandler.genText(sequence, textures.get("font"), x, y, sizeX, sizeY, textSize);
+    } // DisplayBox
     
     public float getX() {
         return x;
@@ -52,41 +64,68 @@ public class MenuBox {
         return sprite;
     } // getSprite 
     
+    public List<Sprite> getText() {
+        return text;
+    } // getText
+    
     public Behavior getBehavior() {
         return behavior;
     } // getBehavior
     
     public String getString() {
-        return string;
+        return point;
     } // getFilename
     
     public void cleanup() {
         sprite.cleanup();
+        for (Sprite s : text) {
+            s.cleanup();
+        }  
     } // cleanup
     
-    public void update(float x, float y) {
+    public String getSequence() {
+        return sequence;
+    } // getSequence
+    
+    public void update(float x, float y, Map<String, Texture> textures) {
         this.x = x;
         this.y = y;
-        createSpriteMesh();
+        if (sprite.getMesh() != null) {
+            sprite.getMesh().cleanup();
+        }
+        sprite.updateMesh(createSpriteMesh());
+        for (Sprite s : text) {
+            s.getMesh().cleanup();
+        }
+        text = TextHandler.genText(sequence, textures.get("font"), x, y, sizeX, sizeY, textSize);
     } // update
     
-    private void createSpriteMesh() {
+    public void update(String sequence, Map<String, Texture> textures) {
+        if (sprite.getMesh() != null) {
+            sprite.getMesh().cleanup();
+        }
+        sprite.updateMesh(createSpriteMesh());
+        for (Sprite s : text) {
+            s.getMesh().cleanup();
+        }
+        text = TextHandler.genText(sequence, textures.get("font"), x, y, sizeX, sizeY, textSize);
+    } // update
+    
+    private Mesh createSpriteMesh() {
         float[] positions = new float[]{
             x - sizeX, y + sizeY, 0f,
             x - sizeX, y - sizeY, 0f,
             x + sizeX, y - sizeY, 0f,
             x + sizeX, y + sizeY, 0f,};
         float[] texture = new float[]{
-            0f, 0f, 0f,
-            0f, 1f, 0f,
-            1f, 1f, 0f,
-            1f, 0f, 0f,};
+            0, 0, 0,
+            0, 1, 0,
+            1, 1, 0,
+            1, 0, 0};
         int[] indices = new int[]{
             0, 1, 3, 3, 1, 2,};
         Mesh mesh = new Mesh(positions, texture, indices);
-        if (sprite.getMeshes().get("menubox") != null)
-            sprite.getMeshes().get("menubox").cleanup();
-        sprite.addMesh("menubox", mesh);
+        return mesh;
     } // createSpriteMesh
     
 } // Box

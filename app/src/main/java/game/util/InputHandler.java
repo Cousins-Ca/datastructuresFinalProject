@@ -1,12 +1,10 @@
 package game.util;
 
 import java.util.Map;
-import java.util.HashMap;
 
 import game.element.Player;
 import game.element.Cursor;
-
-import org.lwjgl.glfw.GLFW;
+import game.element.MenuBox;
 
 public class InputHandler {
 
@@ -213,11 +211,16 @@ public class InputHandler {
         return save;
     }
 
-    public void updateControl(String target, int control, SaveManager sm) {
+    public void updateControl(String target, int control, SaveManager sm, MenuBox menuBox, Map<String, Texture> textures) {
         if (!keybinds.containsValue(control)) {
             keybinds.put(target, control);
             sm.updateControls(target, control);
-        }
+            String sequence = menuBox.getSequence();
+            sequence = sequence.substring(0, sequence.indexOf(':') + 2);
+            String add = Window.getKeyString(control);
+            sequence += add;
+            menuBox.update(sequence, textures);
+        }   
     }
     
     public void resetControls(SaveManager sm) {

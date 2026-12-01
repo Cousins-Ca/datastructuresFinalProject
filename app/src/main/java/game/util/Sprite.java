@@ -1,38 +1,33 @@
 package game.util;
 
-import java.util.Map;
-import java.util.HashMap;
+import org.lwjgl.opengl.GL46;
 
 public class Sprite {
     
-    Texture texture;
-    private Map<String, Mesh> meshes;
+    private Texture texture;
+    private Mesh mesh;
     
-    public Sprite(String textureName) {
-        texture = new Texture(textureName);
-        meshes = new HashMap<>();
+    public Sprite(Texture texture, Mesh mesh) {
+        this.texture = texture;
+        this.mesh = mesh;
     } // Sprite
     
     public Texture getTexture() {
         return texture;
-    } // getTextures
+    } // getTexture
 
-    public void addMesh(String meshId, Mesh mesh) {
-        meshes.put(meshId, mesh);
+    public void updateMesh(Mesh mesh) {
+        this.mesh = mesh;
     } // addMesh
     
-    public Map<String, Mesh> getMeshes() {
-        return meshes;
+    public Mesh getMesh() {
+        return mesh;
     } // getMeshes 
 
     public void cleanup() {
-        meshes.values().forEach(Mesh::cleanup);
+        mesh.cleanup();
         texture.cleanup();
     } // cleanup
-    
-    public Texture getTexture0() {
-        return texture;
-    }
     
 } // Sprite
 

@@ -1,13 +1,38 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package game.element;
 
-/**
- *
- * @author 9cama
- */
-public class Bat {
+import game.util.Sprite;
+import game.util.Texture;
+
+import java.util.Map;
+
+public class Bat extends Enemy {
     
-}
+    private Sprite sprite;
+    
+    public Bat(float x, float y, float sizeX, float sizeY, Map<String, Texture> textures) {
+        super(x, y, sizeX, sizeY);
+        sprite = new Sprite(textures.get("bat"), super.createSpriteMesh());
+    } // Mouse
+
+    @Override
+    public Sprite getSprite() {
+        return sprite;
+    } // getSprite
+    
+    @Override
+    public void cleanup() {
+        sprite.cleanup();
+    } // cleanup
+    
+    @Override
+    public void update() {
+        if (super.getCooldown() > 0) {
+            super.decreaseCooldown();
+        }
+    } // update
+
+    public int getDamage() {
+        return 1;
+    } // getDamage
+    
+} // Mouse

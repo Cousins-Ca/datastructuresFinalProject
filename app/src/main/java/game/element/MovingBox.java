@@ -1,5 +1,9 @@
 package game.element;
 
+import game.util.Texture;
+
+import java.util.Map;
+
 public class MovingBox extends Box {
     
     public enum MovementType {
@@ -16,11 +20,11 @@ public class MovingBox extends Box {
     private MovementType movType;
     private float center;
     private float bound;
-    private float counter;
+    private int counter;
 
-    public MovingBox(float x, float y, float sizeX, float sizeY, float bound, float startAt,
-            MovementType movType, float center, float mov) {
-        super(x, y, sizeX, sizeY);
+    public MovingBox(float x, float y, float sizeX, float sizeY, float bound, int startAt,
+            MovementType movType, float center, float mov, Map<String, Texture> textures) {
+        super(x, y, sizeX, sizeY, textures);
         this.mov = mov;
         //this.movY = movY;
         this.movX = 0;
@@ -59,7 +63,10 @@ public class MovingBox extends Box {
                 
             }
         }
-        createSpriteMesh();
+        if (getSprite().getMesh() != null) {
+            getSprite().getMesh().cleanup();
+        }
+        getSprite().updateMesh(createSpriteMesh());
     } // update
     
     @Override

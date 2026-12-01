@@ -1,13 +1,9 @@
 package game.interfaces;
 
 import game.util.Sprite;
+import game.util.Scene;
 
 public interface GameObject {
-
-    public enum ObjectType {
-        SOLID,
-        SPRING;
-    }
     
     float getX();
     
@@ -17,7 +13,9 @@ public interface GameObject {
     
     float getSizeY();
     
-    ObjectType getType();
+    void handleCollision(Scene scene, float x, float y, boolean moved);
+    
+    void handleTouch(Scene scene, float x, float y);
     
     Sprite getSprite();
     
@@ -28,5 +26,21 @@ public interface GameObject {
     float getForceY();
     
     float getForceX();
+    
+    float getPlayerX();
+    
+    float getPlayerY();
+    
+    boolean getHitWall();
+    
+    boolean getHitFloor();
+    
+    boolean getHitCeil();
+    
+    boolean getGrounded();
+    
+    boolean getMoved();
+    
+    boolean isEnemy();
     
 } // Collidable
