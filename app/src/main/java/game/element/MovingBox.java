@@ -38,6 +38,7 @@ public class MovingBox extends Box {
     @Override
     public void update() {
         counter++;
+        System.out.println(counter);
         switch (movType) {
             case SINUSOIDU -> {
                 movX = (float) (Math.sin(mov * counter / bound) / bound);

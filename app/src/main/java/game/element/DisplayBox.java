@@ -16,6 +16,7 @@ public class DisplayBox {
     private Sprite sprite;
     private List<Sprite> text;
     private float textSize;
+    private String sequence;
     
     public DisplayBox(float x, float y, float sizeX, float sizeY, Map<String, Texture> textures, String sequence, float textSize) {
         this.x = x;
@@ -25,6 +26,7 @@ public class DisplayBox {
         sprite = new Sprite(textures.get("menuBox"), createSpriteMesh());
         this.textSize = textSize;
         text = TextHandler.genText(sequence, textures.get("font"), x, y, sizeX, sizeY, textSize);
+        this.sequence = sequence;
     } // DisplayBox
     
     public float getX() {
@@ -59,6 +61,19 @@ public class DisplayBox {
     } // cleanup
     
     public void update(float x, float y, String sequence, Map<String, Texture> textures) {
+        this.x = x;
+        this.y = y;
+        if (sprite.getMesh() != null) {
+            sprite.getMesh().cleanup();
+        }
+        sprite.updateMesh(createSpriteMesh());
+        for (Sprite s : text) {
+            s.getMesh().cleanup();
+        }
+        text = TextHandler.genText(sequence, textures.get("font"), x, y, sizeX, sizeY, textSize);
+    } // update
+    
+    public void update(float x, float y, Map<String, Texture> textures) {
         this.x = x;
         this.y = y;
         if (sprite.getMesh() != null) {

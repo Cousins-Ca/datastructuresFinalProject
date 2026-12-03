@@ -50,7 +50,7 @@ public class RenderHandler {
         for (GameObject o : scene.getObjects()) {
             renderSprite(o.getSprite());
         }
-        if (scene.isLevel()) {
+        if (scene.isLevel() && !scene.getTouchedGoal()) {
             renderSprite(scene.getSprites().get("player"));
         }
         for (DisplayBox db : scene.getDisplayBoxes()) {

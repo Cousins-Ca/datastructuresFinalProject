@@ -22,10 +22,13 @@ public class Scene {
     private Cursor cursor;
     private float[] bounds;
     private boolean isLevel;
+    private boolean touchedGoal;
     private Queue<Bird> birds;
     private int numEnemies;
+    private int totalEnemies;
+    private int levelNum;
 
-    public Scene(int width, int height, boolean isLevel, float x, float y, float[] bounds, boolean godmode) {
+    public Scene(int width, int height, float x, float y, float[] bounds, boolean godmode, int levelNum) {
         sprites = new HashMap<>();
         ortho = new Ortho(width, height);
         camera = new Camera(x, y);
@@ -35,12 +38,14 @@ public class Scene {
         player = new Player(x, y, godmode);
         cursor = new Cursor();
         this.bounds = bounds;
-        this.isLevel = isLevel;
+        this.isLevel = true;
+        touchedGoal = false;
         birds = new LinkedList<>();
         numEnemies = 0;
+        this.levelNum = levelNum;
     } // Scene
 
-    public Scene(int width, int height, boolean isLevel) {
+    public Scene(int width, int height) {
         sprites = new HashMap<>();
         ortho = new Ortho(width, height);
         camera = new Camera(0, 0);
@@ -50,9 +55,11 @@ public class Scene {
         player = new Player(0, 0, false);
         cursor = new Cursor();
         this.bounds = new float[]{-10, 10, -10, 10};
-        this.isLevel = isLevel;
+        this.isLevel = false;
+        touchedGoal = false;
         birds = new LinkedList<>();
         numEnemies = 0;
+        this.levelNum = -1;
     } // Scene
     
     public Player getPlayer() {
@@ -78,6 +85,10 @@ public class Scene {
     public Ortho getOrtho() {
         return ortho;
     } // getOrtho
+    
+    public int getLevelNum() {
+         return levelNum;
+    } // getLevelNum
 
     public void resize(int width, int height) {
         ortho.updateOrtho(width, height);
@@ -86,6 +97,7 @@ public class Scene {
     public void enqueueBird(Bird b) {
         birds.add(b);
         numEnemies++;
+        totalEnemies++;
     } // enqueueBird
 
     public void dequeueBird() {
@@ -121,6 +133,7 @@ public class Scene {
         objects.add(object);
         if (object.isEnemy()) {
             numEnemies++;
+            totalEnemies++;
         }
     } // addObject
 
@@ -132,9 +145,21 @@ public class Scene {
         numEnemies--;
     } // decreaseNumEnemies
     
+    public int getTotalEnemies() {
+        return totalEnemies;
+    } // getTotalEnemies
+    
     public boolean isLevel() {
         return isLevel;
     } // isLevel
+    
+    public boolean getTouchedGoal() {
+        return touchedGoal;
+    } // getTouchedGoal
+    
+    public void setTouchedGoal(boolean b) {
+        touchedGoal = b;
+    } // setTouchedGoal
 
     public void addMenuBox(MenuBox box, int x) {
         if (x < menuBoxes.size()) {
@@ -144,6 +169,10 @@ public class Scene {
             menuBoxes.get(x).add(box);
         }
     } // addMenuBox
+    
+    public void replaceMenuBoxes(List<List<MenuBox>> newMenuBoxes) {
+        menuBoxes = newMenuBoxes;
+    } // removeMenuBoxes
     
     public List<List<MenuBox>> getMenuBoxes() {
         return menuBoxes;

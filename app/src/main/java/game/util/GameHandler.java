@@ -2,12 +2,13 @@ package game.util;
 
 import java.util.Stack;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
+import java.text.DecimalFormat;
 
 import game.element.*;
 import game.interfaces.*;
-import java.text.DecimalFormat;
 
 public class GameHandler {
 
@@ -16,6 +17,8 @@ public class GameHandler {
         LEVEL;
     }
 
+    public static final int NUM_LEVELS = 3;
+    
     private final Window window;
     private RenderHandler render;
     private Stack<String> scenes;
@@ -55,6 +58,7 @@ public class GameHandler {
         textures.put("mouse", new Texture("Mouse-PLACEHOLDER.png"));
         textures.put("spring", new Texture("Spring-PLACEHOLDER.png"));
         textures.put("whale", new Texture("Whale-PLACEHOLDER.png"));
+        textures.put("goal", new Texture("Goal-PLACEHOLDER.png"));
         time = 0;
     } // loadTextures
     
@@ -105,14 +109,25 @@ public class GameHandler {
                     mb.update(currentScene.getCamera().getPosition().x, currentScene.getCamera().getPosition().y + f, textures);
                     f -= 2.5;
                 }
+            } else if (currentScene.getTouchedGoal()) {
+                currentScene.setTouchedGoal(false);
+                gameState = GameState.MENU;
+                float f = -5;
+                currentScene.getCursor().setX(0);
+                currentScene.getCursor().setY(0);
+                
+                saveManager.updateSave(time, currentScene.getNumEnemies(), currentScene.getTotalEnemies(), currentScene.getPlayer().getHealth(), currentScene.getLevelNum(), godmodeActive);
+                for (List<MenuBox> lmb : currentScene.getMenuBoxes()) {
+                    lmb.get(0).update(currentScene.getCamera().getPosition().x + f, currentScene.getCamera().getPosition().y, textures);
+                    f += 5;
+                }
             }
             if (popStack) {
                 currentScene.cleanup();
                 loadTextures();
                 scenes.pop();                
                 if (!scenes.isEmpty()) {
-                    
-                    currentScene = SceneBuilder.buildScene(scenes.peek(), window, false, saveManager, textures);
+                    currentScene = SceneBuilder.buildScene(scenes.peek(), window, godmodeActive, saveManager, textures);
                     currentScene.getCursor().setX(0);
                     currentScene.getCursor().setY(0);
                 }
@@ -197,8 +212,8 @@ public class GameHandler {
         dispList.get(1).update(camera.getPosition().x + 7, camera.getPosition().y + 3, "health: " + currentScene.getPlayer().getHealth(), textures);
         dispList.get(2).update(camera.getPosition().x + 7, camera.getPosition().y + 2, "x: " + df.format(currentScene.getPlayer().getX()), textures);
         dispList.get(3).update(camera.getPosition().x + 7, camera.getPosition().y + 1, "y: " + df.format(currentScene.getPlayer().getY()), textures);
-        dispList.get(4).update(camera.getPosition().x + 7, camera.getPosition().y, "hspd: " + df.format(currentScene.getPlayer().getHSpd()), textures);
-        dispList.get(5).update(camera.getPosition().x + 7, camera.getPosition().y - 1, "vspd: " + df.format(currentScene.getPlayer().getVSpd()), textures);
+        dispList.get(4).update(camera.getPosition().x + 7, camera.getPosition().y, "hspd: " + df.format(currentScene.getPlayer().getHSpd() + forceX), textures);
+        dispList.get(5).update(camera.getPosition().x + 7, camera.getPosition().y - 1, "vspd: " + df.format(currentScene.getPlayer().getVSpd() + forceY), textures);
         dispList.get(6).update(camera.getPosition().x + 7, camera.getPosition().y - 2, "gear: " + currentScene.getPlayer().getFlow().toString().toLowerCase(), textures);
         dispList.get(7).update(camera.getPosition().x + 7, camera.getPosition().y - 3, currentScene.getPlayer().getState().toString().toLowerCase(), textures);
         dispList.get(8).update(camera.getPosition().x + 7, camera.getPosition().y - 4, "enemies: " + currentScene.getNumEnemies(), textures);
@@ -224,7 +239,7 @@ public class GameHandler {
         if (currentScene.getPlayer().getHealth() == 0 || currentScene.getPlayer().outOfBounds(currentScene.getBounds())) {
             currentScene.cleanup();
             loadTextures();
-            currentScene = SceneBuilder.buildScene(scenes.peek(), window, false, saveManager, textures);
+            currentScene = SceneBuilder.buildScene(scenes.peek(), window, godmodeActive, saveManager, textures);
         }
     } // updateLevel
 
@@ -294,7 +309,7 @@ public class GameHandler {
                     currentScene.cleanup();
                     loadTextures();
                     scenes.push(currBox.getString());
-                    currentScene = SceneBuilder.buildScene(scenes.peek(), window, false, saveManager, textures);
+                    currentScene = SceneBuilder.buildScene(scenes.peek(), window, godmodeActive, saveManager, textures);
                     gameState = (currentScene.isLevel() ? GameState.LEVEL : GameState.MENU);
                 }
                 case CLOSE ->
@@ -306,9 +321,11 @@ public class GameHandler {
                         input.resetControls(saveManager);
                         currentScene.cleanup();
                         loadTextures();
-                        currentScene = SceneBuilder.buildScene(scenes.peek(), window, false, saveManager, textures);
+                        currentScene = SceneBuilder.buildScene(scenes.peek(), window, godmodeActive, saveManager, textures);
                     } else if (currString.equals("godmode")) {
                         godmodeActive = !godmodeActive;
+                    } else if (currString.substring(0, 4).equals("sort")) {
+                        sortStats(currString.substring(4));
                     } else {
                         input.setPolling(true);
                     }
@@ -317,4 +334,104 @@ public class GameHandler {
         }
     } // updateMenu
 
+    private void sortStats(String s) {
+        Map<String, Comparable> map = saveManager.getSave();
+        String toGet = "level";
+        switch (s) {
+            case "time" -> {
+                toGet += "Time";
+            }
+            case "anti" -> {
+                toGet += "AntiTime";
+            }
+            case "pro" -> {
+                toGet += "ProTime";
+            }
+            case "key" -> {
+                toGet += "Key";
+            }
+            case "attribute" -> {
+                toGet += "Attributes";
+            }
+            case "efficient" -> {
+                toGet += "Efficient";
+            }
+            default -> {
+                toGet = null;
+            }
+        }
+        List<Comparable> list = new ArrayList<>();
+        List<Integer> levelNumList = new ArrayList<>();
+        for (int i = 1; i < NUM_LEVELS + 1; i++) {
+            if (toGet != null) {
+                list.add(map.get(toGet.substring(0, 5) + i + toGet.substring(5)));
+            } else {
+                list.add(i);
+            }
+            levelNumList.add(i);
+        }
+        mergeSort(list, levelNumList);
+        List<DisplayBox> dispList = currentScene.getDisplayBoxes();
+        DecimalFormat df = new DecimalFormat("#.##");
+        System.out.println(list + ", " + levelNumList);
+        for (int i = 0; i < NUM_LEVELS * 7; i += 7) {
+            dispList.get((levelNumList.get(i / 7) - 1) * 7).update(-6, 3 - (1.5f * (i / 7 + 1)), textures);
+            dispList.get(((levelNumList.get(i / 7) - 1) * 7) + 1).update(-4.25f, 3 - (1.5f * (i / 7 + 1)), textures);
+            dispList.get(((levelNumList.get(i / 7) - 1) * 7) + 2).update(-2.75f, 3 - (1.5f * (i / 7 + 1)), textures);
+            dispList.get(((levelNumList.get(i / 7) - 1) * 7) + 3).update(-1.25f, 3 - (1.5f * (i / 7 + 1)), textures);
+            dispList.get(((levelNumList.get(i / 7) - 1) * 7) + 4).update(0.25f, 3 - (1.5f * (i / 7 + 1)), textures);
+            dispList.get(((levelNumList.get(i / 7) - 1) * 7) + 5).update(1.75f, 3 - (1.5f * (i / 7 + 1)), textures);
+            dispList.get(((levelNumList.get(i / 7) - 1) * 7) + 6).update(3.25f, 3 - (1.5f * (i / 7 + 1)), textures);
+        }
+    } // sortStats
+    
+    private void mergeSort(List<Comparable> list, List<Integer> levelNumList) {
+        if (list.size() != 1) {
+            int half = (int) Math.ceil(list.size() / 2);
+            List<Comparable> left = new ArrayList<>();
+            List<Integer> leftNum = new ArrayList<>();
+            List<Comparable> right = new ArrayList<>();
+            List<Integer> rightNum = new ArrayList<>();
+            for (int i = 0; i < half; i++) {
+                left.add(list.get(i));
+                leftNum.add(levelNumList.get(i));
+            }
+            for (int i = 0; i < list.size() - half; i++) {
+                right.add(list.get(i + half));
+                rightNum.add(levelNumList.get(i + half));
+            }
+            mergeSort(left, leftNum);
+            mergeSort(right, rightNum);
+
+            int leftIndex = 0;
+            int rightIndex = 0;
+            int index = 0;
+            while (leftIndex < left.size() && rightIndex < right.size()) {
+                if (left.get(leftIndex).compareTo(right.get(rightIndex)) <= 0) {
+                    list.set(index, left.get(leftIndex));   
+                    levelNumList.set(index, leftNum.get(leftIndex));   
+                    leftIndex++;
+                    index++;
+                } else {
+                    list.set(index, right.get(rightIndex));
+                    levelNumList.set(index, rightNum.get(rightIndex));  
+                    rightIndex++;
+                    index++;
+                }                
+            }
+            while (leftIndex < left.size()) {
+                list.set(index, left.get(leftIndex));
+                levelNumList.set(index, leftNum.get(leftIndex));
+                leftIndex++;
+                index++;
+            }
+            while (rightIndex < right.size()) {
+                list.set(index, right.get(rightIndex));
+                levelNumList.set(index, rightNum.get(rightIndex));  
+                rightIndex++;
+                index++;
+            }
+        }
+    } // mergeSort
+    
 } // GameHandler

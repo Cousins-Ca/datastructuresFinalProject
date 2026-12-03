@@ -1,0 +1,43 @@
+isLevel:true:1f, 1.6f, -5f, 80f, 0f, 30f, 1;
+objects [
+box {
+2.5f, 1f, 2.5f, 0.6f;
+5f, -0.2f, 5f, 0.6f;
+12f, 0.1f, 2f, 0.9f;
+16f, 0.4f, 2f, 1.2f;
+22f, 0.7f, 4f, 1.5f;
+28f, 0.5f, 2f, 0.5f;
+38f, 1.1f, 8f, 1.1f;
+49f, 3f, 3f, 3f;
+34f, 3f, 0.8f, 0.2f;
+36.5f, 3f, 0.8f, 0.2f;
+39f, 4f, 0.8f, 0.2f;
+41.5f, 4f, 0.8f, 0.2f;
+44f, 5f, 0.8f, 0.2f;
+}
+mbox {
+}
+spring {
+}
+mouse {
+22f, 2.5f, 0.5f, 0.3f;
+34f, 3.5f, 0.5f, 0.3f;
+41.5f, 4.5f, 0.5f, 0.3f;
+}
+bat {
+}
+bird {
+}
+crab { 
+}
+whale {
+}
+goal {
+50f, 7f, 1f, 1f;
+}
+]
+menuboxes {
+10, 0, 2, 1, CLOSE, , close, LARGE, 0;
+10, 0, 2, 1, LOAD, level1, retry, LARGE, 0;
+10, 0, 2, 1, POP,  , exit, LARGE, 0;
+}

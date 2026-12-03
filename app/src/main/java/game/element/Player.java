@@ -96,7 +96,7 @@ public class Player {
     public Flow getFlow() {
         return flowState;
     } // getFlow
-
+    
     public boolean attacking() {
         return state.equals(State.DIVE) || state.equals(State.SLIDE) || flowState.equals(Flow.KILO)
                 || flowMove || flowCharge;
@@ -183,7 +183,7 @@ public class Player {
                 antigravAvailable = true;
             }
             case (Boost.SPRING) -> {
-                totalForce = 0.2f;
+                totalForce = 0.25f;
                 vSpd = 0;
                 doubleJump = true;
                 antigravAvailable = true;
